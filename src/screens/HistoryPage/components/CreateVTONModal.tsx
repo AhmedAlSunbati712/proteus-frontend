@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import CreateVTONForm, { type CreateVTONFormData } from "./CreateVTONForm";
+import ImageLibraryModal, { type ImageLibraryType } from "./ImageLibraryModal";
 
 interface CreateVTONModalProps {
   open: boolean;
@@ -29,17 +30,47 @@ export default function CreateVTONModal({
   onOpenChange,
 }: CreateVTONModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [libraryModalOpen, setLibraryModalOpen] = useState(false);
+  const [libraryType, setLibraryType] = useState<ImageLibraryType>("user_snap");
+  const [librarySelection, setLibrarySelection] = useState<{
+    type: ImageLibraryType;
+    key: string;
+  } | null>(null);
+
   const { mutateAsync: createVtonAsync } = createVTON();
   const { mutateAsync: queueWeaverAsync } = queueWeaverJob();
+
+  const handleOpenLibrary = (type: ImageLibraryType) => {
+    onOpenChange(false);
+    setLibraryType(type);
+    setLibraryModalOpen(true);
+  };
+
+  const handleLibrarySelect = (key: string) => {
+    setLibrarySelection({ type: libraryType, key });
+    setLibraryModalOpen(false);
+    onOpenChange(true);
+  };
+
+  const resolveUserSnapKey = async (data: CreateVTONFormData): Promise<string> => {
+    if (data.userImageS3Key) return data.userImageS3Key;
+    const key = await uploadImage(data.userImage!);
+    if (!key) throw new Error("User image upload failed.");
+    return key;
+  };
+
+  const resolveOutfitKey = async (data: CreateVTONFormData): Promise<string> => {
+    if (data.outfitImageS3Key) return data.outfitImageS3Key;
+    const key = await uploadImage(data.outfitImage!);
+    if (!key) throw new Error("Outfit image upload failed.");
+    return key;
+  };
 
   const handleSubmit = async (data: CreateVTONFormData) => {
     setIsSubmitting(true);
     try {
-      const userSnapKey = await uploadImage(data.userImage);
-      const outfitKey = await uploadImage(data.outfitImage);
-      if (!userSnapKey || !outfitKey) {
-        throw new Error("Image upload failed. Please try again.");
-      }
+      const userSnapKey = await resolveUserSnapKey(data);
+      const outfitKey = await resolveOutfitKey(data);
 
       const createdVton = (await createVtonAsync({
         user_snap: userSnapKey,
@@ -67,16 +98,32 @@ export default function CreateVTONModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px]">
-        <DialogHeader className="space-y-1">
-          <DialogTitle className="text-xl">Create New Try-On</DialogTitle>
-          <DialogDescription>
-            Upload one user photo and one outfit photo to start a new VTON job.
-          </DialogDescription>
-        </DialogHeader>
-        <CreateVTONForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-[520px] sm:p-6">
+          <DialogHeader className="space-y-1">
+            <DialogTitle className="text-xl">Create New Try-On</DialogTitle>
+            <DialogDescription>
+              Upload one user photo and one outfit photo to start a new VTON job, or
+              select from your previous attempts.
+            </DialogDescription>
+          </DialogHeader>
+          <CreateVTONForm
+            onSubmit={handleSubmit}
+            isSubmitting={isSubmitting}
+            onOpenLibrary={handleOpenLibrary}
+            librarySelection={librarySelection}
+            onClearLibrarySelection={() => setLibrarySelection(null)}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <ImageLibraryModal
+        open={libraryModalOpen}
+        onOpenChange={setLibraryModalOpen}
+        type={libraryType}
+        onSelect={handleLibrarySelect}
+      />
+    </>
   );
 }
