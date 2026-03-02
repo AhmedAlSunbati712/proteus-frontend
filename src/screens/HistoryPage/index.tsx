@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import Image from "@/components/Image/Image";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,7 +76,23 @@ export default function HistoryPage() {
   }
 
   if (!user) {
-    return <Navigate to={ROUTES.AUTH} replace />;
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Sign in required</CardTitle>
+            <CardDescription>
+              You need to log in to view your try-on history.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link to={ROUTES.AUTH}>Log in</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
