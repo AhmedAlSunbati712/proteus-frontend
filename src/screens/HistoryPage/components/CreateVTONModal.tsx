@@ -41,7 +41,6 @@ export default function CreateVTONModal({
   const { mutateAsync: queueWeaverAsync } = queueWeaverJob();
 
   const handleOpenLibrary = (type: ImageLibraryType) => {
-    onOpenChange(false);
     setLibraryType(type);
     setLibraryModalOpen(true);
   };
@@ -49,7 +48,6 @@ export default function CreateVTONModal({
   const handleLibrarySelect = (key: string) => {
     setLibrarySelection({ type: libraryType, key });
     setLibraryModalOpen(false);
-    onOpenChange(true);
   };
 
   const resolveUserSnapKey = async (data: CreateVTONFormData): Promise<string> => {

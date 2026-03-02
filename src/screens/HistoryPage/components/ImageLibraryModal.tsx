@@ -82,18 +82,18 @@ export default function ImageLibraryModal({
             No images in your library yet. Upload some try-ons first.
           </p>
         ) : (
-          <div className="grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
+          <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 sm:gap-3">
             {entries.map(({ key }) => (
               <button
                 key={key}
                 type="button"
-                className="relative aspect-square overflow-hidden rounded-lg border border-muted bg-muted/30 transition-colors hover:border-muted-foreground/40 hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="relative flex aspect-square w-full overflow-hidden rounded-lg border border-muted bg-muted/30 transition-colors hover:border-muted-foreground/40 hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 onClick={() => handleSelect(key)}
               >
                 <Image
                   objectKey={key}
-                  alt="Library option"
-                  className="h-full w-full object-cover"
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </button>
             ))}
